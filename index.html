@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Niche Opportunity Finder</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#FAFAFA;
+  --surface:#FFFFFF;
+  --ink:#14151A;
+  --muted:#6B7280;
+  --border:#E5E7EB;
+  --primary:#3654FF;
+  --primary-dim:#EEF1FF;
+  --accent:#00966B;
+  --accent-dim:#E5F6F0;
+  --risk:#B23A2E;
+  --risk-dim:#FBEBE9;
+  --mono:'IBM Plex Mono', ui-monospace, monospace;
+  --sans:'Inter', system-ui, sans-serif;
+  --display:'Space Grotesk','Inter',sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+.app{display:flex;min-height:100vh;}
+.rail{
+  width:220px;
+  flex-shrink:0;
+  padding:40px 24px;
+  border-right:1px solid var(--border);
+  background:var(--surface);
+}
+.rail h1{
+  font-family:var(--display);
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:-0.01em;
+  margin:0 0 32px 0;
+}
+.step{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  position:relative;
+  padding-bottom:28px;
+}
+.step:last-child{padding-bottom:0;}
+.step::after{
+  content:'';
+  position:absolute;
+  left:12px;
+  top:26px;
+  width:2px;
+  height:calc(100% - 14px);
+  background:var(--border);
+}
+.step:last-child::after{display:none;}
+.step.done::after{background:var(--accent);}
+.dot{
+  width:25px;height:25px;border-radius:50%;
+  border:2px solid var(--border);
+  background:var(--surface);
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:all .2s ease;
+}
+.step.active .dot{border-color:var(--primary);background:var(--primary);color:#fff;}
+.step.done .dot{border-color:var(--accent);background:var(--accent);color:#fff;}
+.step .label{
+  font-size:13px;
+  color:var(--muted);
+  padding-top:3px;
+}
+.step.active .label{color:var(--ink);font-weight:600;}
+.step.done .label{color:var(--ink);}
+
+.stage{
+  flex:1;
+  padding:56px 64px;
+  display:flex;
+  justify-content:center;
+}
+.stage-inner{width:100%;max-width:640px;}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  margin-bottom:10px;
+}
+h2{
+  font-family:var(--display);
+  font-size:30px;
+  font-weight:600;
+  letter-spacing:-0.015em;
+  margin:0 0 12px 0;
+}
+p.sub{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 32px 0;}
+
+.input-row{display:flex;gap:10px;}
+input[type=text]{
+  flex:1;
+  padding:14px 16px;
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  font-family:var(--mono);
+  font-size:15px;
+  color:var(--ink);
+  background:var(--surface);
+  outline:none;
+  transition:border-color .15s ease;
+}
+input[type=text]:focus{border-color:var(--primary);}
+button{
+  font-family:var(--sans);
+  font-weight:600;
+  font-size:14px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  transition:opacity .15s ease, transform .1s ease;
+}
+button:active{transform:scale(0.98);}
+button:disabled{opacity:.5;cursor:not-allowed;}
+.btn-primary{
+  background:var(--ink);
+  color:#fff;
+  padding:14px 22px;
+  white-space:nowrap;
+}
+.btn-primary:hover:not(:disabled){opacity:.85;}
+.btn-secondary{
+  background:transparent;
+  color:var(--ink);
+  border:1.5px solid var(--border);
+  padding:12px 18px;
+}
+.btn-secondary:hover{border-color:var(--ink);}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;font-family:var(--mono);}
+
+.examples{margin-top:22px;}
+.examples-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;font-family:var(--mono);}
+.examples ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.examples li{
+  font-family:var(--mono);
+  font-size:13px;
+  color:var(--ink);
+  padding:9px 12px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+  width:fit-content;
+}
+.examples li:hover{border-color:var(--primary);background:var(--primary-dim);}
+
+.profiles{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+.profile-card{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+}
+.profile-card:hover{border-color:var(--primary);background:var(--primary-dim);}
+.profile-tag{
+  font-family:var(--mono);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+.profile-text{font-size:13px;line-height:1.5;color:var(--ink);}
+
+.terminal{
+  background:var(--ink);
+  border-radius:10px;
+  padding:20px 22px;
+  height:280px;
+  overflow-y:auto;
+  font-family:var(--mono);
+  font-size:12.5px;
+  line-height:1.9;
+  color:#B9F5DA;
+}
+.terminal .line{opacity:0;animation:fadein .3s ease forwards;}
+.terminal .line .t{color:#6B7280;margin-right:10px;}
+@keyframes fadein{to{opacity:1;}}
+.cursor{display:inline-block;width:7px;height:13px;background:#B9F5DA;vertical-align:middle;animation:blink 1s step-start infinite;}
+@keyframes blink{50%{opacity:0;}}
+
+.errbox{
+  background:var(--risk-dim);
+  border:1px solid var(--risk);
+  color:var(--risk);
+  border-radius:8px;
+  padding:16px 18px;
+  font-size:14px;
+  margin-top:16px;
+}
+
+.weights-toggle{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--muted);
+  background:none;
+  border:none;
+  cursor:pointer;
+  padding:0;
+  margin-bottom:18px;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.weights-panel{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:16px 18px;
+  margin-bottom:24px;
+  display:none;
+}
+.weights-panel.open{display:block;}
+.weight-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.weight-row label{font-size:13px;width:150px;flex-shrink:0;}
+.weight-row input[type=range]{flex:1;}
+.weight-row .val{font-family:var(--mono);font-size:12px;color:var(--muted);width:28px;text-align:right;}
+
+.opp-card{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px 22px;
+  margin-bottom:14px;
+  background:var(--surface);
+  cursor:pointer;
+  transition:border-color .15s ease;
+}
+.opp-card:hover{border-color:var(--ink);}
+.opp-card.selected{border-color:var(--primary);background:var(--primary-dim);}
+.opp-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px;}
+.opp-title{font-family:var(--display);font-size:17px;font-weight:600;}
+.opp-score{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap;}
+.opp-score b{color:var(--ink);}
+.scorebar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:12px;}
+.scorebar .fill{height:100%;background:var(--primary);}
+.opp-summary{font-size:14px;line-height:1.5;color:var(--ink);margin-bottom:12px;}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.badge{
+  font-family:var(--mono);
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:5px;
+  background:var(--bg);
+  border:1px solid var(--border);
+  color:var(--muted);
+}
+.sources{font-size:12px;color:var(--muted);}
+.sources a{color:var(--muted);}
+.sources a:hover{color:var(--primary);}
+
+textarea, select{
+  width:100%;
+  padding:12px 14px;
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  font-family:var(--sans);
+  font-size:14px;
+  outline:none;
+  resize:vertical;
+}
+textarea:focus, select:focus{border-color:var(--primary);}
+label.field-label{font-size:13px;font-weight:600;display:block;margin-bottom:8px;}
+.field{margin-bottom:22px;}
+
+.result-card{
+  border:1.5px solid var(--primary);
+  border-radius:12px;
+  padding:26px 28px;
+  background:var(--surface);
+}
+.result-title{font-family:var(--display);font-size:22px;font-weight:600;margin-bottom:6px;}
+.result-niche{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:20px;}
+.result-rationale{font-size:15px;line-height:1.6;margin-bottom:20px;}
+h4.sub-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:20px 0 8px 0;}
+ol, ul.risks{margin:0;padding-left:20px;font-size:14px;line-height:1.7;}
+ul.risks li{color:var(--risk);}
+.actions-row{display:flex;gap:10px;margin-top:26px;}
+
+.spinner{
+  display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:-2px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media (max-width:760px){
+  .app{flex-direction:column;}
+  .rail{width:100%;border-right:none;border-bottom:1px solid var(--border);padding:20px 24px;}
+  .rail h1{margin-bottom:16px;}
+  .step{padding-bottom:0;}
+  .step::after{display:none;}
+  .rail > div{display:flex;gap:18px;overflow-x:auto;}
+  .stage{padding:32px 22px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="rail">
+    <h1>Niche Opportunity Finder</h1>
+    <div id="stepper"></div>
+  </div>
+  <div class="stage"><div class="stage-inner" id="stage"></div></div>
+</div>
+
+<script>
+const STEPS = ['Niche','Research','Opportunities','Fit','Recommendation'];
+const state = {
+  step: 1,
+  niche: '',
+  log: [],
+  opportunities: [],
+  weights: { size: 34, comp: 33, mom: 33 },
+  weightsOpen: false,
+  selectedIdx: null,
+  skills: '',
+  budget: '',
+  recommendation: null,
+  loading: false,
+  error: null,
+  researchStarted: false
+};
+
+function renderStepper(){
+  const el = document.getElementById('stepper');
+  el.innerHTML = STEPS.map((label, i) => {
+    const n = i+1;
+    const cls = n < state.step ? 'done' : (n === state.step ? 'active' : '');
+    const dotContent = n < state.step ? '✓' : n;
+    return `<div class="step ${cls}"><div class="dot">${dotContent}</div><div class="label">${label}</div></div>`;
+  }).join('');
+}
+
+function scoreLabelMap(v){ return {low:1, medium:2, high:3}[v] ?? 2; }
+function momentumMap(v){ return {declining:0, flat:1, rising:2, accelerating:3}[v] ?? 1; }
+
+function computeScore(opp){
+  const sizeN = (scoreLabelMap(opp.market_size_signal)-1)/2*100;
+  const compN = (3-scoreLabelMap(opp.competition_intensity))/2*100; // lower competition = higher score
+  const momN = momentumMap(opp.trend_momentum)/3*100;
+  const w = state.weights;
+  const total = w.size + w.comp + w.mom || 1;
+  return Math.round((sizeN*w.size + compN*w.comp + momN*w.mom) / total);
+}
+
+function rankedOpportunities(){
+  return state.opportunities
+    .map((o, idx) => ({...o, idx, score: computeScore(o)}))
+    .sort((a,b) => b.score - a.score);
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render(){
+  renderStepper();
+  const stage = document.getElementById('stage');
+  if(state.step === 1) stage.innerHTML = renderNicheStep();
+  else if(state.step === 2) stage.innerHTML = renderResearchStep();
+  else if(state.step === 3) stage.innerHTML = renderOpportunitiesStep();
+  else if(state.step === 4) stage.innerHTML = renderFilterStep();
+  else if(state.step === 5) stage.innerHTML = renderRecommendationStep();
+  attachHandlers();
+  if(state.step === 2 && !state.researchStarted){
+    state.researchStarted = true;
+    runResearch();
+  }
+}
+
+const EXAMPLE_NICHES = [
+  'urban beekeeping supplies',
+  'AI note-taking for therapists',
+  'vintage synthesizer repair',
+  'gluten-free meal prep for athletes',
+  'no-code automation for real estate agents'
+];
+
+function renderNicheStep(){
+  return `
+    <div class="eyebrow">Step 1 of 5</div>
+    <h2>What niche are you exploring?</h2>
+    <p class="sub">Type any niche, industry corner, or interest area. We'll research it live on the web and hand you one opportunity that fits your skills and budget.</p>
+    <div class="input-row">
+      <input type="text" id="niche-input" placeholder="e.g. home espresso machine maintenance" value="${escapeHtml(state.niche)}">
+      <button class="btn-primary" id="niche-submit">Research niche →</button>
+    </div>
+    <div class="hint">Be specific — narrower niches surface sharper opportunities.</div>
+    <div class="examples">
+      <div class="examples-label">A few starting points</div>
+      <ul>
+        ${EXAMPLE_NICHES.map(n => `<li data-niche="${escapeHtml(n)}">${escapeHtml(n)}</li>`).join('')}
+      </ul>
+    </div>
+    ${state.error ? `<div class="errbox">${escapeHtml(state.error)}</div>` : ''}
+  `;
+}
+
+function renderResearchStep(){
+  return `
+    <div class="eyebrow">Step 2 of 5</div>
+    <h2>Researching "${escapeHtml(state.niche)}"</h2>
+    <p class="sub">Running live web searches and compiling what's found. This takes about a minute.</p>
+    <div class="terminal" id="terminal"></div>
+    ${state.error ? `<div class="errbox">${escapeHtml(state.error)}</div><div style="margin-top:14px;"><button class="btn-secondary" id="retry-research">Retry research</button></div>` : ''}
+  `;
+}
+
+function renderOpportunitiesStep(){
+  const ranked = rankedOpportunities();
+  const cards = ranked.map(o => `
+    <div class="opp-card ${state.selectedIdx === o.idx ? 'selected' : ''}" data-idx="${o.idx}">
+      <div class="opp-head">
+        <div class="opp-title">${escapeHtml(o.title)}</div>
+        <div class="opp-score">fit <b>${o.score}</b>/100</div>
+      </div>
+      <div class="scorebar"><div class="fill" style="width:${o.score}%"></div></div>
+      <div class="opp-summary">${escapeHtml(o.summary)}</div>
+      <div class="badges">
+        <span class="badge">market: ${escapeHtml(o.market_size_signal)}</span>
+        <span class="badge">competition: ${escapeHtml(o.competition_intensity)}</span>
+        <span class="badge">momentum: ${escapeHtml(o.trend_momentum)}</span>
+      </div>
+      <div class="sources">${(o.sources||[]).map(s => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)} ↗</a>`).join(' · ')}</div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="eyebrow">Step 3 of 5</div>
+    <h2>Opportunity map</h2>
+    <p class="sub">${ranked.length} gaps found in "${escapeHtml(state.niche)}", ranked by a draft fit score. Adjust the weighting below if a factor matters more to you.</p>
+    <button class="weights-toggle" id="weights-toggle">${state.weightsOpen ? 'Hide' : 'Adjust'} scoring weights</button>
+    <div class="weights-panel ${state.weightsOpen ? 'open' : ''}">
+      <div class="weight-row"><label>Market size</label><input type="range" min="0" max="100" value="${state.weights.size}" data-w="size"><span class="val">${state.weights.size}</span></div>
+      <div class="weight-row"><label>Low competition</label><input type="range" min="0" max="100" value="${state.weights.comp}" data-w="comp"><span class="val">${state.weights.comp}</span></div>
+      <div class="weight-row"><label>Trend momentum</label><input type="range" min="0" max="100" value="${state.weights.mom}" data-w="mom"><span class="val">${state.weights.mom}</span></div>
+    </div>
+    ${cards}
+    <div class="actions-row">
+      <button class="btn-primary" id="opp-continue">Continue with skills & budget →</button>
+    </div>
+  `;
+}
+
+const EXAMPLE_PROFILES = [
+  {
+    tag: 'Experienced operator',
+    skills: '12 years building and scaling B2B software products; previously founded and sold a small SaaS company; strong in product strategy, fundraising, hiring, and growth marketing; comfortable managing engineering teams but does not code hands-on.',
+    budget: 'over 20,000 EUR'
+  },
+  {
+    tag: 'First-time founder',
+    skills: 'Works full-time as a marketing coordinator, no prior business ownership; comfortable with Canva, Instagram, and basic spreadsheets; would run this on nights and weekends alongside the day job.',
+    budget: 'under 1,000 EUR'
+  }
+];
+
+function renderFilterStep(){
+  return `
+    <div class="eyebrow">Step 4 of 5</div>
+    <h2>Your skills and budget</h2>
+    <p class="sub">We'll match these against the opportunity map to recommend the single best fit.</p>
+    <div class="field">
+      <label class="field-label">Your skills / background</label>
+      <textarea id="skills-input" rows="3" placeholder="e.g. Python, data analysis, some marketing copywriting">${escapeHtml(state.skills)}</textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Available budget to start</label>
+      <select id="budget-input">
+        <option value="">Select a range</option>
+        <option value="under 1,000 EUR" ${state.budget==='under 1,000 EUR'?'selected':''}>Under €1,000</option>
+        <option value="1,000-5,000 EUR" ${state.budget==='1,000-5,000 EUR'?'selected':''}>€1,000 – €5,000</option>
+        <option value="5,000-20,000 EUR" ${state.budget==='5,000-20,000 EUR'?'selected':''}>€5,000 – €20,000</option>
+        <option value="over 20,000 EUR" ${state.budget==='over 20,000 EUR'?'selected':''}>Over €20,000</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label">Or start from an example profile</label>
+      <div class="profiles">
+        ${EXAMPLE_PROFILES.map((p,i) => `
+          <div class="profile-card" data-profile="${i}">
+            <div class="profile-tag">${escapeHtml(p.tag)}</div>
+            <div class="profile-text">${escapeHtml(p.skills)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    ${state.error ? `<div class="errbox">${escapeHtml(state.error)}</div>` : ''}
+    <div class="actions-row">
+      <button class="btn-secondary" id="filter-back">← Back to map</button>
+      <button class="btn-primary" id="filter-submit" ${state.loading ? 'disabled' : ''}>${state.loading ? '<span class="spinner"></span>Finding best fit…' : 'Find my best fit →'}</button>
+    </div>
+  `;
+}
+
+function renderRecommendationStep(){
+  const rec = state.recommendation;
+  if(!rec) return '<p>No recommendation yet.</p>';
+  const opp = state.opportunities[rec.recommended_index] || {};
+  return `
+    <div class="eyebrow">Step 5 of 5</div>
+    <h2>Your recommendation</h2>
+    <div class="result-card">
+      <div class="result-title">${escapeHtml(opp.title||'')}</div>
+      <div class="result-niche">niche: ${escapeHtml(state.niche)}</div>
+      <div class="result-rationale">${escapeHtml(rec.rationale||'')}</div>
+      <h4 class="sub-h">First steps</h4>
+      <ol>${(rec.first_steps||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ol>
+      <h4 class="sub-h">Risks to weigh</h4>
+      <ul class="risks">${(rec.risks||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>
+      <h4 class="sub-h">Sources</h4>
+      <div class="sources">${(opp.sources||[]).map(s => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)} ↗</a>`).join(' · ')}</div>
+    </div>
+    <div class="actions-row">
+      <button class="btn-secondary" id="restart">Start over</button>
+      <button class="btn-primary" id="copy-result">Copy as text</button>
+    </div>
+  `;
+}
+
+function attachHandlers(){
+  if(state.step === 1){
+    const input = document.getElementById('niche-input');
+    const submit = document.getElementById('niche-submit');
+    const go = () => {
+      const v = input.value.trim();
+      if(!v) return;
+      state.niche = v;
+      state.error = null;
+      state.researchStarted = false;
+      state.log = [];
+      state.step = 2;
+      render();
+    };
+    submit.onclick = go;
+    input.onkeydown = (e) => { if(e.key === 'Enter') go(); };
+    document.querySelectorAll('.examples li').forEach(li => {
+      li.onclick = () => { input.value = li.dataset.niche; input.focus(); };
+    });
+  }
+  if(state.step === 2){
+    renderLogLines();
+    const retry = document.getElementById('retry-research');
+    if(retry) retry.onclick = () => {
+      state.error = null;
+      state.log = [];
+      state.researchStarted = false;
+      render();
+    };
+  }
+  if(state.step === 3){
+    document.getElementById('weights-toggle').onclick = () => {
+      state.weightsOpen = !state.weightsOpen;
+      render();
+    };
+    document.querySelectorAll('input[type=range][data-w]').forEach(r => {
+      r.oninput = (e) => {
+        state.weights[e.target.dataset.w] = parseInt(e.target.value);
+        render();
+      };
+    });
+    document.querySelectorAll('.opp-card').forEach(c => {
+      c.onclick = () => {
+        state.selectedIdx = parseInt(c.dataset.idx);
+        render();
+      };
+    });
+    document.getElementById('opp-continue').onclick = () => {
+      state.step = 4;
+      state.error = null;
+      render();
+    };
+  }
+  if(state.step === 4){
+    document.getElementById('skills-input').oninput = (e) => state.skills = e.target.value;
+    document.getElementById('budget-input').onchange = (e) => state.budget = e.target.value;
+    document.getElementById('filter-back').onclick = () => { state.step = 3; render(); };
+    document.getElementById('filter-submit').onclick = () => submitFilter();
+    document.querySelectorAll('.profile-card').forEach(card => {
+      card.onclick = () => {
+        const p = EXAMPLE_PROFILES[parseInt(card.dataset.profile)];
+        state.skills = p.skills;
+        state.budget = p.budget;
+        render();
+      };
+    });
+  }
+  if(state.step === 5){
+    document.getElementById('restart').onclick = () => {
+      Object.assign(state, {
+        step:1, niche:'', log:[], opportunities:[], weights:{size:34,comp:33,mom:33},
+        weightsOpen:false, selectedIdx:null, skills:'', budget:'', recommendation:null,
+        loading:false, error:null, researchStarted:false
+      });
+      render();
+    };
+    document.getElementById('copy-result').onclick = copyResult;
+  }
+}
+
+function renderLogLines(){
+  const term = document.getElementById('terminal');
+  if(!term) return;
+  term.innerHTML = state.log.map(l => `<div class="line"><span class="t">›</span>${escapeHtml(l)}</div>`).join('') + '<span class="cursor"></span>';
+  term.scrollTop = term.scrollHeight;
+}
+
+function addLog(line){
+  state.log.push(line);
+  renderLogLines();
+}
+
+async function runResearch(){
+  render();
+  const systemPrompt = "You are a rigorous market research analyst. You research niches using web search and identify concrete, current market opportunities. Avoid hype, vague generalities, and invented facts; only cite sources you actually found via search. Your final output must be strictly valid JSON only -- no markdown code fences, no commentary before or after it.";
+  const userPrompt = `Research the niche: "${state.niche}".
+
+Perform between 5 and 8 distinct web searches covering: current trends within this niche, emerging sub-niches, the competitor/existing player landscape, common customer complaints or unmet needs, monetization models used in this space, and any recent (last 12 months) developments or news.
+
+After researching, identify 4 to 5 concrete, specific market opportunities within this niche -- real gaps or underserved segments, not generic ideas. For each, output:
+- title: short name for the opportunity (max 8 words)
+- summary: 1-2 plain sentences describing the gap and why it exists, no hype
+- market_size_signal: "low" | "medium" | "high"
+- competition_intensity: "low" | "medium" | "high"
+- trend_momentum: "declining" | "flat" | "rising" | "accelerating"
+- target_customer: short phrase describing who would pay for this
+- sources: array of {title, url} -- only real pages you found via search, 1-3 per opportunity
+
+Respond ONLY with this JSON structure, nothing else:
+{"opportunities": [ {"title":"...", "summary":"...", "market_size_signal":"...", "competition_intensity":"...", "trend_momentum":"...", "target_customer":"...", "sources":[{"title":"...","url":"..."}]} ]}`;
+
+  try{
+    addLog('Starting research…');
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:4096,
+        system: systemPrompt,
+        stream:true,
+        tools:[{type:'web_search_20250305', name:'web_search'}],
+        messages:[{role:'user', content:userPrompt}]
+      })
+    });
+    if(!resp.ok || !resp.body) throw new Error('Research request failed (status ' + resp.status + ').');
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let blocks = {};
+    let finalText = '';
+
+    while(true){
+      const {value, done} = await reader.read();
+      if(done) break;
+      buf += decoder.decode(value, {stream:true});
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for(const part of parts){
+        const lines = part.split('\n');
+        let data = null;
+        for(const line of lines){
+          if(line.startsWith('data:')) data = line.slice(5).trim();
+        }
+        if(!data) continue;
+        let obj;
+        try{ obj = JSON.parse(data); } catch(e){ continue; }
+
+        if(obj.type === 'content_block_start'){
+          blocks[obj.index] = { type: obj.content_block.type, name: obj.content_block.name, text:'', jsonBuf:'' };
+        } else if(obj.type === 'content_block_delta'){
+          const b = blocks[obj.index];
+          if(!b) continue;
+          if(obj.delta.type === 'text_delta'){
+            b.text += obj.delta.text;
+            finalText += obj.delta.text;
+          } else if(obj.delta.type === 'input_json_delta'){
+            b.jsonBuf += obj.delta.partial_json;
+          }
+        } else if(obj.type === 'content_block_stop'){
+          const b = blocks[obj.index];
+          if(!b) continue;
+          if(b.type === 'server_tool_use' && b.name === 'web_search'){
+            try{
+              const input = JSON.parse(b.jsonBuf);
+              addLog('Searching: ' + input.query);
+            }catch(e){ addLog('Searching…'); }
+          } else if(b.type === 'web_search_tool_result'){
+            addLog('Reviewing results…');
+          }
+        }
+      }
+    }
+
+    addLog('Compiling opportunity map…');
+    const match = finalText.match(/\{[\s\S]*\}/);
+    if(!match) throw new Error('Could not parse research results. Try again.');
+    const parsed = JSON.parse(match[0]);
+    if(!parsed.opportunities || !parsed.opportunities.length) throw new Error('No opportunities found for this niche. Try rephrasing it.');
+
+    state.opportunities = parsed.opportunities;
+    state.step = 3;
+    render();
+  }catch(err){
+    state.error = err.message || 'Research failed. Try again.';
+    render();
+  }
+}
+
+async function submitFilter(){
+  if(!state.skills.trim() || !state.budget){
+    state.error = 'Add your skills and pick a budget range to continue.';
+    render();
+    return;
+  }
+  state.loading = true;
+  state.error = null;
+  render();
+
+  const systemPrompt = "You are a plain-spoken startup advisor. No hype, no filler. You reason only from the data given to you, and your final output must be strictly valid JSON only -- no markdown code fences, no commentary before or after it.";
+  const userPrompt = `Here are researched market opportunities for the niche "${state.niche}":
+${JSON.stringify(state.opportunities)}
+
+The user's skills/background: "${state.skills}"
+The user's available budget: "${state.budget}"
+
+Pick the ONE opportunity that best fits their skills and budget (reference it by its 0-based index in the array above). Respond ONLY with this JSON:
+{"recommended_index": 0, "rationale": "2-3 plain sentences, specific to their skills and budget", "first_steps": ["...", "...", "..."], "risks": ["...", "..."]}`;
+
+  try{
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system: systemPrompt,
+        messages:[{role:'user', content:userPrompt}]
+      })
+    });
+    if(!resp.ok) throw new Error('Recommendation request failed (status ' + resp.status + ').');
+    const data = await resp.json();
+    const text = (data.content||[]).map(c => c.text||'').join('');
+    const match = text.match(/\{[\s\S]*\}/);
+    if(!match) throw new Error('Could not parse the recommendation. Try again.');
+    const rec = JSON.parse(match[0]);
+
+    state.recommendation = rec;
+    state.loading = false;
+    state.step = 5;
+    render();
+  }catch(err){
+    state.loading = false;
+    state.error = err.message || 'Could not generate a recommendation. Try again.';
+    render();
+  }
+}
+
+function copyResult(){
+  const rec = state.recommendation;
+  const opp = state.opportunities[rec.recommended_index] || {};
+  const text = `# ${opp.title || ''}
+Niche: ${state.niche}
+
+${rec.rationale || ''}
+
+First steps
+${(rec.first_steps||[]).map(s => '- ' + s).join('\n')}
+
+Risks
+${(rec.risks||[]).map(s => '- ' + s).join('\n')}
+
+Sources
+${(opp.sources||[]).map(s => '- ' + s.title + ' (' + s.url + ')').join('\n')}
+`;
+  const btn = document.getElementById('copy-result');
+  const done = () => { const orig = btn.textContent; btn.textContent = 'Copied'; setTimeout(()=>btn.textContent=orig, 1500); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); cb(); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+render();
+</script>
+</body>
+</html>
